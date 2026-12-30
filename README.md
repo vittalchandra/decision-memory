@@ -6,6 +6,8 @@ Decision Memory is a full-stack AI/ML software system designed to reconstruct *w
 
 Unlike a generic PDF chatbot, Decision Memory models decisions as structured, provenance-tracked records linked by typed, evidence-backed relationships.
 
+![Decision Memory Live Dashboard](docs/screenshots/dashboard.png)
+
 ---
 
 ## Key Capabilities
