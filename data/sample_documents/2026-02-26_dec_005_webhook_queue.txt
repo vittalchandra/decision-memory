@@ -1,0 +1,20 @@
+title: Asynchronous Webhook Delivery Queue
+date: 2026-02-26
+project: Payment Gateway
+type: decision_record
+author: Architecture Guild
+
+Asynchronous Webhook Delivery Queue
+
+Decision ID: DEC_005
+Title: Asynchronous Webhook Delivery Queue
+Decision: Use Amazon SQS FIFO queues for outbound merchant payment webhooks.
+Date: 2026-02-26
+Project: Payment Gateway
+Topic: webhook_queue
+Status: accepted
+Rationale: Ordered delivery per merchant; Minimal operational overhead
+Alternatives Considered: SQS FIFO; Self-managed RabbitMQ
+Rejected Alternatives: Self-managed RabbitMQ (Small SRE team cannot maintain clustered brokers)
+Participants: Architecture Guild
+Evidence: "Use Amazon SQS FIFO queues for outbound merchant payment webhooks. Status recorded as accepted."

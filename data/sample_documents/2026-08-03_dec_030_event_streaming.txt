@@ -1,0 +1,19 @@
+title: Re-evaluate Managed Kafka Hosting
+date: 2026-08-03
+project: Analytics Platform
+type: decision_record
+author: Architecture Guild
+
+Re-evaluate Managed Kafka Hosting
+
+Decision ID: DEC_030
+Title: Re-evaluate Managed Kafka Hosting
+Decision: Reconsider self-managed Kafka on EC2 and evaluate Amazon MSK Serverless.
+Date: 2026-08-03
+Project: Analytics Platform
+Topic: event_streaming
+Status: reconsidered
+Rationale: On-call burden grew after broker rebalancing incidents
+Participants: Architecture Guild
+Reconsiders: DEC_024
+Evidence: "Reconsider self-managed Kafka on EC2 and evaluate Amazon MSK Serverless. Status recorded as reconsidered."

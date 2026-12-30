@@ -1,0 +1,9 @@
+title: H1 Card Volume Growth Report
+date: 2026-06-22
+project: Payment Gateway
+type: review_report
+author: Finance Ops
+
+Card Volume Review
+Monthly card transaction volume exceeded original projections and surged to 8M USD per month in Europe and APAC.
+FX settlement fees increased sharply under the initial acquiring setup.

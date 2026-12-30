@@ -1,0 +1,20 @@
+title: Deep Learning Training Framework
+date: 2026-01-15
+project: ML Recommendation Engine
+type: decision_record
+author: Architecture Guild
+
+Deep Learning Training Framework
+
+Decision ID: DEC_038
+Title: Deep Learning Training Framework
+Decision: Standardize ranking model training on PyTorch 2.x.
+Date: 2026-01-15
+Project: ML Recommendation Engine
+Topic: ml_framework
+Status: accepted
+Rationale: Team familiarity; Mature HuggingFace and CUDA ecosystem
+Alternatives Considered: PyTorch; JAX
+Rejected Alternatives: JAX (Steeper onboarding curve for product ML engineers)
+Participants: Architecture Guild
+Evidence: "Standardize ranking model training on PyTorch 2.x. Status recorded as accepted."

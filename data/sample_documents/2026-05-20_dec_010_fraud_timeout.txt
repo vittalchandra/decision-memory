@@ -1,0 +1,19 @@
+title: Zero-Timeout Strict Fraud Gate Proposal
+date: 2026-05-20
+project: Payment Gateway
+type: decision_record
+author: Risk Committee
+
+Zero-Timeout Strict Fraud Gate Proposal
+
+Decision ID: DEC_010
+Title: Zero-Timeout Strict Fraud Gate Proposal
+Decision: Proposed blocking all transactions unconditionally if fraud scoring service is unreachable.
+Date: 2026-05-20
+Project: Payment Gateway
+Topic: fraud_timeout
+Status: rejected
+Rationale: Compliance team requested zero unscreened transactions
+Participants: Risk Committee
+Contradicts: DEC_009
+Evidence: "Proposed blocking all transactions unconditionally if fraud scoring service is unreachable. Status recorded as rejected."

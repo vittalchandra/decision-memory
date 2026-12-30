@@ -1,0 +1,1835 @@
+[
+  {
+    "decision_id": "DEC_001",
+    "title": "Primary Transactional Database Selection",
+    "decision": "Use PostgreSQL single-node primary with streaming replica for the Payment Gateway ledger.",
+    "date": "2026-01-12",
+    "project": "Payment Gateway",
+    "topic": "database_selection",
+    "status": "accepted",
+    "rationale": [
+      "Transactional consistency (ACID)",
+      "Relational data model for double-entry ledger",
+      "Strong SQL audit tooling"
+    ],
+    "alternatives": [
+      "PostgreSQL",
+      "MongoDB",
+      "CockroachDB"
+    ],
+    "rejected": [
+      [
+        "MongoDB",
+        "Relational data model and strict multi-row transactions were preferred"
+      ],
+      [
+        "CockroachDB",
+        null
+      ]
+    ],
+    "participants": [
+      "Asha Rao",
+      "Vikram Nair",
+      "Priya Menon"
+    ],
+    "constraints": [
+      "ACID compliance",
+      "PCI-DSS auditability",
+      "P99 write latency under 100 ms"
+    ],
+    "assumptions": [
+      "Daily payment database write volume stays below 150k transactions during Year 1."
+    ],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "pdf",
+    "filename": "2026-01-12_payment_db_meeting.pdf",
+    "evidence": "PostgreSQL was selected instead of MongoDB because of relational data requirements and transactional consistency."
+  },
+  {
+    "decision_id": "DEC_002",
+    "title": "Ledger Indexing Strategy",
+    "decision": "Add composite B-tree indexes on (merchant_id, created_at) and partial index on pending settlements.",
+    "date": "2026-02-05",
+    "project": "Payment Gateway",
+    "topic": "indexing_strategy",
+    "status": "accepted",
+    "rationale": [
+      "Accelerate settlement reconciliation queries",
+      "Keep dashboard P95 below 150 ms"
+    ],
+    "alternatives": [
+      "Composite B-tree",
+      "BRIN index"
+    ],
+    "rejected": [
+      [
+        "BRIN index",
+        "Merchant queries filter out of insertion order"
+      ]
+    ],
+    "participants": [
+      "Vikram Nair",
+      "Karan Patel"
+    ],
+    "constraints": [
+      "Index size under 25% of heap size"
+    ],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_001"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-05_dec_002_indexing_strategy.md",
+    "evidence": "Add composite B-tree indexes on (merchant_id, created_at) and partial index on pending settlements. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_003",
+    "title": "Payment API Idempotency Keys",
+    "decision": "Enforce client-generated UUID idempotency keys persisted in PostgreSQL with 48-hour TTL.",
+    "date": "2026-02-18",
+    "project": "Payment Gateway",
+    "topic": "idempotency",
+    "status": "accepted",
+    "rationale": [
+      "Prevent duplicate charges on network retries",
+      "Atomic check inside ledger transaction"
+    ],
+    "alternatives": [
+      "PostgreSQL unique constraint",
+      "Redis SETNX"
+    ],
+    "rejected": [
+      [
+        "Redis SETNX",
+        "Risk of split-brain state loss relative to ledger commits"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_001"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "docx",
+    "filename": "2026-02-18_dec_003_idempotency.docx",
+    "evidence": "Enforce client-generated UUID idempotency keys persisted in PostgreSQL with 48-hour TTL. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_004",
+    "title": "Stripe as Primary Card Processor",
+    "decision": "Adopt Stripe as the primary card acquiring gateway for initial North America launch.",
+    "date": "2026-01-24",
+    "project": "Payment Gateway",
+    "topic": "card_processor",
+    "status": "accepted",
+    "rationale": [
+      "Fastest developer SDK integration",
+      "Built-in PCI Level 1 tokenization"
+    ],
+    "alternatives": [
+      "Stripe",
+      "Adyen",
+      "Braintree"
+    ],
+    "rejected": [
+      [
+        "Adyen",
+        "Higher minimum monthly volume commitment"
+      ],
+      [
+        "Braintree",
+        null
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [
+      "PCI-DSS SAQ-A scope"
+    ],
+    "assumptions": [
+      "Monthly card transaction volume remains under 2M USD during H1."
+    ],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-01-24_dec_004_card_processor.md",
+    "evidence": "Adopt Stripe as the primary card acquiring gateway for initial North America launch. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_005",
+    "title": "Asynchronous Webhook Delivery Queue",
+    "decision": "Use Amazon SQS FIFO queues for outbound merchant payment webhooks.",
+    "date": "2026-02-26",
+    "project": "Payment Gateway",
+    "topic": "webhook_queue",
+    "status": "accepted",
+    "rationale": [
+      "Ordered delivery per merchant",
+      "Minimal operational overhead"
+    ],
+    "alternatives": [
+      "SQS FIFO",
+      "Self-managed RabbitMQ"
+    ],
+    "rejected": [
+      [
+        "Self-managed RabbitMQ",
+        "Small SRE team cannot maintain clustered brokers"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-02-26_dec_005_webhook_queue.txt",
+    "evidence": "Use Amazon SQS FIFO queues for outbound merchant payment webhooks. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_006",
+    "title": "Ledger Read Replica Routing",
+    "decision": "Route merchant statement exports and reporting queries to read replicas.",
+    "date": "2026-03-04",
+    "project": "Payment Gateway",
+    "topic": "read_replicas",
+    "status": "accepted",
+    "rationale": [
+      "Isolate OLTP writes from heavy CSV exports"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_001"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-04_dec_006_read_replicas.md",
+    "evidence": "Route merchant statement exports and reporting queries to read replicas. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_007",
+    "title": "Reconsider Single-Node PostgreSQL Deployment",
+    "decision": "Reconsider PostgreSQL single-node primary sizing and benchmark Citus horizontal sharding.",
+    "date": "2026-04-10",
+    "project": "Payment Gateway",
+    "topic": "database_selection",
+    "status": "reconsidered",
+    "rationale": [
+      "Write amplification exceeded Q1 forecast",
+      "P99 commit latency reached 420 ms during flash sales"
+    ],
+    "alternatives": [
+      "Citus sharding",
+      "Amazon Aurora Limitless",
+      "Partitioned single-node PostgreSQL"
+    ],
+    "rejected": [],
+    "participants": [
+      "Asha Rao",
+      "Vikram Nair",
+      "SRE Lead"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [
+      "DEC_001"
+    ],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "docx",
+    "filename": "2026-04-10_db_reconsideration_review.docx",
+    "evidence": "Due to write amplification and 420 ms P99 latency, the team reconsidered DEC_001 without formally reversing PostgreSQL yet."
+  },
+  {
+    "decision_id": "DEC_008",
+    "title": "Adopt Adyen for Multi-Currency Expansion",
+    "decision": "Replace Stripe with Adyen as primary card processor for EU and APAC multi-currency acquiring.",
+    "date": "2026-06-15",
+    "project": "Payment Gateway",
+    "topic": "card_processor",
+    "status": "superseded",
+    "rationale": [
+      "Lower cross-border interchange fees",
+      "Stronger local payment method coverage"
+    ],
+    "alternatives": [
+      "Adyen",
+      "Stripe"
+    ],
+    "rejected": [
+      [
+        "Stripe",
+        "Higher FX spread on EU/APAC settlement volume"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [
+      "DEC_004"
+    ],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "pdf",
+    "filename": "2026-06-15_dec_008_card_processor.pdf",
+    "evidence": "Adyen formally supersedes DEC_004 for multi-currency card acquiring."
+  },
+  {
+    "decision_id": "DEC_009",
+    "title": "Synchronous Fraud Scoring Timeout",
+    "decision": "Set synchronous fraud scoring RPC timeout to 350 ms with fail-open fallback for trusted merchants.",
+    "date": "2026-05-02",
+    "project": "Payment Gateway",
+    "topic": "fraud_timeout",
+    "status": "accepted",
+    "rationale": [
+      "Protect checkout conversion rate during ML service latency spikes"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [
+      "Chargeback ratio below 0.5%"
+    ],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-05-02_dec_009_fraud_timeout.md",
+    "evidence": "Set synchronous fraud scoring RPC timeout to 350 ms with fail-open fallback for trusted merchants. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_010",
+    "title": "Zero-Timeout Strict Fraud Gate Proposal",
+    "decision": "Proposed blocking all transactions unconditionally if fraud scoring service is unreachable.",
+    "date": "2026-05-20",
+    "project": "Payment Gateway",
+    "topic": "fraud_timeout",
+    "status": "rejected",
+    "rationale": [
+      "Compliance team requested zero unscreened transactions"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Risk Committee"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [
+      "DEC_009"
+    ],
+    "doc_format": "txt",
+    "filename": "2026-05-20_dec_010_fraud_timeout.txt",
+    "evidence": "Proposed blocking all transactions unconditionally if fraud scoring service is unreachable. Status recorded as rejected."
+  },
+  {
+    "decision_id": "DEC_011",
+    "title": "Table Partitioning for Settlement Logs",
+    "decision": "Partition ledger_events table monthly by created_at to speed up vacuum and archival.",
+    "date": "2026-04-28",
+    "project": "Payment Gateway",
+    "topic": "partitioning",
+    "status": "accepted",
+    "rationale": [
+      "Reduce autovacuum bloat",
+      "Enable cheaper cold archival to S3"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_001"
+    ],
+    "influenced_by": [
+      "DEC_007"
+    ],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-04-28_dec_011_partitioning.md",
+    "evidence": "Partition ledger_events table monthly by created_at to speed up vacuum and archival. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_012",
+    "title": "Currency Precision Standardization",
+    "decision": "Store all monetary amounts as BIGINT minor currency units instead of floating-point types.",
+    "date": "2026-01-19",
+    "project": "Payment Gateway",
+    "topic": "currency_precision",
+    "status": "accepted",
+    "rationale": [
+      "Eliminate IEEE 754 rounding errors in financial reconciliation"
+    ],
+    "alternatives": [
+      "BIGINT minor units",
+      "FLOAT64"
+    ],
+    "rejected": [
+      [
+        "FLOAT64",
+        "Rounding discrepancies unacceptable in accounting"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-01-19_dec_012_currency_precision.md",
+    "evidence": "Store all monetary amounts as BIGINT minor currency units instead of floating-point types. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_013",
+    "title": "Identity Protocol Selection",
+    "decision": "Adopt OAuth 2.0 Authorization Code flow with PKCE and OpenID Connect.",
+    "date": "2026-01-16",
+    "project": "Identity & Access",
+    "topic": "auth_protocol",
+    "status": "accepted",
+    "rationale": [
+      "Industry standard SSO compatibility",
+      "Eliminates implicit flow token leakage"
+    ],
+    "alternatives": [
+      "OIDC + PKCE",
+      "Custom HMAC token scheme"
+    ],
+    "rejected": [
+      [
+        "Custom HMAC token scheme",
+        "High security audit burden and poor enterprise SSO support"
+      ]
+    ],
+    "participants": [
+      "Meera Joshi",
+      "DevSecOps Team"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-01-16_dec_013_auth_protocol.md",
+    "evidence": "Adopt OAuth 2.0 Authorization Code flow with PKCE and OpenID Connect. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_014",
+    "title": "Session Token Format",
+    "decision": "Use short-lived RS256 JWT access tokens (15 min) paired with rotated opaque refresh tokens.",
+    "date": "2026-01-29",
+    "project": "Identity & Access",
+    "topic": "token_format",
+    "status": "accepted",
+    "rationale": [
+      "Stateless edge verification at API gateway",
+      "Immediate revocation via refresh token store"
+    ],
+    "alternatives": [
+      "JWT + opaque refresh",
+      "Server-side sticky sessions"
+    ],
+    "rejected": [
+      [
+        "Server-side sticky sessions",
+        "Complicates horizontal microservice scaling"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_013"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "docx",
+    "filename": "2026-01-29_dec_014_token_format.docx",
+    "evidence": "Use short-lived RS256 JWT access tokens (15 min) paired with rotated opaque refresh tokens. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_015",
+    "title": "Password Hashing Algorithm",
+    "decision": "Use Argon2id for all stored user password hashes.",
+    "date": "2026-02-08",
+    "project": "Identity & Access",
+    "topic": "password_hashing",
+    "status": "accepted",
+    "rationale": [
+      "OWASP recommendation",
+      "Memory-hard resistance to GPU cracking"
+    ],
+    "alternatives": [
+      "Argon2id",
+      "bcrypt",
+      "SHA-256"
+    ],
+    "rejected": [
+      [
+        "SHA-256",
+        "Fast hash vulnerable to brute force"
+      ],
+      [
+        "bcrypt",
+        "Less tunable against memory-hard ASIC attacks"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-08_dec_015_password_hashing.md",
+    "evidence": "Use Argon2id for all stored user password hashes. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_016",
+    "title": "Authorization Model Selection",
+    "decision": "Start with Role-Based Access Control (RBAC) with fixed organization roles.",
+    "date": "2026-02-14",
+    "project": "Identity & Access",
+    "topic": "authz_model",
+    "status": "accepted",
+    "rationale": [
+      "Simple mental model for Phase 1 admins",
+      "Lower latency policy evaluation"
+    ],
+    "alternatives": [
+      "RBAC",
+      "ABAC",
+      "ReBAC"
+    ],
+    "rejected": [
+      [
+        "ABAC",
+        "Policy authoring UI too complex for MVP"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [
+      "Enterprise customers require fewer than 10 custom permission roles."
+    ],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-14_dec_016_authz_model.md",
+    "evidence": "Start with Role-Based Access Control (RBAC) with fixed organization roles. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_017",
+    "title": "Reconsider RBAC for Enterprise Attributes",
+    "decision": "Reconsider pure RBAC model and evaluate OPA-based hybrid ABAC attributes.",
+    "date": "2026-07-09",
+    "project": "Identity & Access",
+    "topic": "authz_model",
+    "status": "reconsidered",
+    "rationale": [
+      "Enterprise RFPs requested region and IP-range conditional access"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [
+      "DEC_016"
+    ],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "pdf",
+    "filename": "2026-07-09_dec_017_authz_model.pdf",
+    "evidence": "Reconsider pure RBAC model and evaluate OPA-based hybrid ABAC attributes. Status recorded as reconsidered."
+  },
+  {
+    "decision_id": "DEC_018",
+    "title": "Secrets Management Platform",
+    "decision": "Deploy HashiCorp Vault for dynamic database credentials and API keys.",
+    "date": "2026-02-22",
+    "project": "Identity & Access",
+    "topic": "secrets_mgmt",
+    "status": "accepted",
+    "rationale": [
+      "Automated credential rotation",
+      "Detailed access audit logs"
+    ],
+    "alternatives": [
+      "HashiCorp Vault",
+      "Encrypted Git secrets"
+    ],
+    "rejected": [
+      [
+        "Encrypted Git secrets",
+        "No dynamic lease rotation"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-02-22_dec_018_secrets_mgmt.txt",
+    "evidence": "Deploy HashiCorp Vault for dynamic database credentials and API keys. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_019",
+    "title": "Mandatory MFA for Privileged Roles",
+    "decision": "Enforce WebAuthn/TOTP MFA for all admin and billing roles.",
+    "date": "2026-03-11",
+    "project": "Identity & Access",
+    "topic": "mfa_policy",
+    "status": "accepted",
+    "rationale": [
+      "SOC 2 Type II requirement",
+      "Phishing resistance with WebAuthn"
+    ],
+    "alternatives": [
+      "WebAuthn/TOTP",
+      "SMS OTP"
+    ],
+    "rejected": [
+      [
+        "SMS OTP",
+        "Vulnerable to SIM-swapping attacks"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-11_dec_019_mfa_policy.md",
+    "evidence": "Enforce WebAuthn/TOTP MFA for all admin and billing roles. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_020",
+    "title": "Enterprise SAML Connector",
+    "decision": "Use Keycloak federation bridge instead of building a bespoke SAML parser.",
+    "date": "2026-03-27",
+    "project": "Identity & Access",
+    "topic": "saml_bridge",
+    "status": "accepted",
+    "rationale": [
+      "Avoid XML signature vulnerabilities in custom code"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_013"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-27_dec_020_saml_bridge.md",
+    "evidence": "Use Keycloak federation bridge instead of building a bespoke SAML parser. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_021",
+    "title": "Audit Log Retention Policy",
+    "decision": "Retain immutable authentication audit logs for 7 years in S3 Object Lock.",
+    "date": "2026-04-03",
+    "project": "Identity & Access",
+    "topic": "audit_retention",
+    "status": "accepted",
+    "rationale": [],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [
+      "Tamper-evident compliance storage"
+    ],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-04-03_dec_021_audit_retention.txt",
+    "evidence": "Retain immutable authentication audit logs for 7 years in S3 Object Lock. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_022",
+    "title": "API Key Prefix Format",
+    "decision": "Prefix all public API keys with dm_live_ or dm_test_ for secret-scanner detection.",
+    "date": "2026-04-19",
+    "project": "Identity & Access",
+    "topic": "api_key_format",
+    "status": "accepted",
+    "rationale": [
+      "Enables automated GitHub push protection scanning"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-04-19_dec_022_api_key_format.md",
+    "evidence": "Prefix all public API keys with dm_live_ or dm_test_ for secret-scanner detection. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_023",
+    "title": "Session Cookie Security Flags",
+    "decision": "Enforce HttpOnly, Secure, and SameSite=Lax on browser refresh cookies.",
+    "date": "2026-01-30",
+    "project": "Identity & Access",
+    "topic": "cookie_flags",
+    "status": "accepted",
+    "rationale": [
+      "Mitigate XSS token theft and CSRF attacks"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_014"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-01-30_dec_023_cookie_flags.md",
+    "evidence": "Enforce HttpOnly, Secure, and SameSite=Lax on browser refresh cookies. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_024",
+    "title": "Event Streaming Backbone",
+    "decision": "Adopt Apache Kafka for cross-service domain event streaming.",
+    "date": "2026-01-20",
+    "project": "Analytics Platform",
+    "topic": "event_streaming",
+    "status": "accepted",
+    "rationale": [
+      "Durable replayable event log",
+      "High throughput partitioning for analytics consumers"
+    ],
+    "alternatives": [
+      "Apache Kafka",
+      "RabbitMQ",
+      "NATS"
+    ],
+    "rejected": [
+      [
+        "RabbitMQ",
+        "Lacks long-term event replay semantics"
+      ],
+      [
+        "NATS",
+        null
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [
+      "Peak event ingestion remains under 20k events per second."
+    ],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "pdf",
+    "filename": "2026-01-20_dec_024_event_streaming.pdf",
+    "evidence": "Adopt Apache Kafka for cross-service domain event streaming. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_025",
+    "title": "OLAP Analytics Warehouse",
+    "decision": "Select ClickHouse for real-time product and merchant analytics queries.",
+    "date": "2026-02-02",
+    "project": "Analytics Platform",
+    "topic": "olap_warehouse",
+    "status": "accepted",
+    "rationale": [
+      "Sub-second columnar aggregations",
+      "Predictable self-hosted infrastructure cost"
+    ],
+    "alternatives": [
+      "ClickHouse",
+      "Elasticsearch",
+      "Snowflake"
+    ],
+    "rejected": [
+      [
+        "Elasticsearch",
+        "High storage cost for numeric aggregations"
+      ],
+      [
+        "Snowflake",
+        "Per-query cost unpredictable for customer-facing dashboards"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_024"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "docx",
+    "filename": "2026-02-02_dec_025_olap_warehouse.docx",
+    "evidence": "Select ClickHouse for real-time product and merchant analytics queries. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_026",
+    "title": "Data Lake File Format",
+    "decision": "Store raw historical events in Apache Iceberg tables backed by Parquet files on S3.",
+    "date": "2026-02-16",
+    "project": "Analytics Platform",
+    "topic": "lake_format",
+    "status": "accepted",
+    "rationale": [
+      "Schema evolution safety",
+      "Time-travel snapshots for reproducible ML features"
+    ],
+    "alternatives": [
+      "Apache Iceberg + Parquet",
+      "Raw CSV dumps"
+    ],
+    "rejected": [
+      [
+        "Raw CSV dumps",
+        "Poor compression and no ACID table metadata"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-16_dec_026_lake_format.md",
+    "evidence": "Store raw historical events in Apache Iceberg tables backed by Parquet files on S3. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_027",
+    "title": "Transformation Orchestration Tool",
+    "decision": "Standardize SQL data transformations on dbt Core managed inside Git.",
+    "date": "2026-03-01",
+    "project": "Analytics Platform",
+    "topic": "data_transforms",
+    "status": "accepted",
+    "rationale": [
+      "Version-controlled lineage DAG",
+      "Built-in schema & freshness tests"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_025"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-01_dec_027_data_transforms.md",
+    "evidence": "Standardize SQL data transformations on dbt Core managed inside Git. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_028",
+    "title": "Internal BI Visualization Layer",
+    "decision": "Deploy Apache Superset for internal executive and operations dashboards.",
+    "date": "2026-03-14",
+    "project": "Analytics Platform",
+    "topic": "bi_tool",
+    "status": "accepted",
+    "rationale": [
+      "Open-source SQL-native integration with ClickHouse"
+    ],
+    "alternatives": [
+      "Apache Superset",
+      "Tableau"
+    ],
+    "rejected": [
+      [
+        "Tableau",
+        "License cost prohibitive for 120 internal viewers"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_025"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-14_dec_028_bi_tool.md",
+    "evidence": "Deploy Apache Superset for internal executive and operations dashboards. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_029",
+    "title": "Schema Registry Format",
+    "decision": "Use Protobuf with Confluent-compatible Schema Registry for Kafka topics.",
+    "date": "2026-02-11",
+    "project": "Analytics Platform",
+    "topic": "schema_registry",
+    "status": "accepted",
+    "rationale": [
+      "Strict backward compatibility checks in CI",
+      "Compact wire payload"
+    ],
+    "alternatives": [
+      "Protobuf",
+      "Avro",
+      "Unvalidated JSON"
+    ],
+    "rejected": [
+      [
+        "Unvalidated JSON",
+        "Frequent silent consumer breakages"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_024"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-11_dec_029_schema_registry.md",
+    "evidence": "Use Protobuf with Confluent-compatible Schema Registry for Kafka topics. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_030",
+    "title": "Re-evaluate Managed Kafka Hosting",
+    "decision": "Reconsider self-managed Kafka on EC2 and evaluate Amazon MSK Serverless.",
+    "date": "2026-08-03",
+    "project": "Analytics Platform",
+    "topic": "event_streaming",
+    "status": "reconsidered",
+    "rationale": [
+      "On-call burden grew after broker rebalancing incidents"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [
+      "DEC_024"
+    ],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-08-03_dec_030_event_streaming.txt",
+    "evidence": "Reconsider self-managed Kafka on EC2 and evaluate Amazon MSK Serverless. Status recorded as reconsidered."
+  },
+  {
+    "decision_id": "DEC_031",
+    "title": "CDC Replication Connector",
+    "decision": "Adopt Debezium for PostgreSQL change-data-capture streaming into Kafka.",
+    "date": "2026-03-22",
+    "project": "Analytics Platform",
+    "topic": "cdc_pipeline",
+    "status": "accepted",
+    "rationale": [
+      "Near real-time replication without polling load on OLTP primary"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_001",
+      "DEC_024"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-22_dec_031_cdc_pipeline.md",
+    "evidence": "Adopt Debezium for PostgreSQL change-data-capture streaming into Kafka. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_032",
+    "title": "Data Retention Window in ClickHouse",
+    "decision": "Keep 13 months of hot aggregated data in ClickHouse and tier older data to S3 Iceberg.",
+    "date": "2026-04-06",
+    "project": "Analytics Platform",
+    "topic": "olap_retention",
+    "status": "accepted",
+    "rationale": [
+      "Balance YoY dashboard queries against SSD storage spend"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_025",
+      "DEC_026"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-04-06_dec_032_olap_retention.md",
+    "evidence": "Keep 13 months of hot aggregated data in ClickHouse and tier older data to S3 Iceberg. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_033",
+    "title": "PII Anonymization Before Warehouse Load",
+    "decision": "Tokenize customer emails and phone numbers prior to writing into analytics tables.",
+    "date": "2026-03-29",
+    "project": "Analytics Platform",
+    "topic": "pii_masking",
+    "status": "accepted",
+    "rationale": [
+      "GDPR minimization compliance"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-29_dec_033_pii_masking.md",
+    "evidence": "Tokenize customer emails and phone numbers prior to writing into analytics tables. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_034",
+    "title": "Deprecated Nightly ETL Batch Job",
+    "decision": "Supersede legacy nightly cron ETL script with continuous Debezium + dbt incremental models.",
+    "date": "2026-05-12",
+    "project": "Analytics Platform",
+    "topic": "etl_mode",
+    "status": "superseded",
+    "rationale": [
+      "24-hour reporting lag blocked fraud ops team"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [
+      "DEC_031"
+    ],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-05-12_dec_034_etl_mode.md",
+    "evidence": "Supersede legacy nightly cron ETL script with continuous Debezium + dbt incremental models. Status recorded as superseded."
+  },
+  {
+    "decision_id": "DEC_035",
+    "title": "Vector Database Selection",
+    "decision": "Use Qdrant for dense item and user embedding retrieval.",
+    "date": "2026-01-27",
+    "project": "ML Recommendation Engine",
+    "topic": "vector_db",
+    "status": "accepted",
+    "rationale": [
+      "Strong metadata payload filtering",
+      "Rust performance and self-hostable Docker image"
+    ],
+    "alternatives": [
+      "Qdrant",
+      "Pinecone",
+      "pgvector"
+    ],
+    "rejected": [
+      [
+        "Pinecone",
+        "Vendor lock-in and data residency restrictions"
+      ],
+      [
+        "pgvector",
+        "Lower recall/latency headroom at multi-million scale"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [
+      "Catalog embedding count remains under 2M vectors in Year 1."
+    ],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "docx",
+    "filename": "2026-01-27_dec_035_vector_db.docx",
+    "evidence": "Use Qdrant for dense item and user embedding retrieval. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_036",
+    "title": "Embedding Backbone Model",
+    "decision": "Select all-MiniLM-L6-v2 for fast initial semantic indexing of product catalogs.",
+    "date": "2026-02-07",
+    "project": "ML Recommendation Engine",
+    "topic": "embedding_model",
+    "status": "accepted",
+    "rationale": [
+      "384-dim compact vectors reduce RAM footprint",
+      "Fast GPU & CPU inference"
+    ],
+    "alternatives": [
+      "all-MiniLM-L6-v2",
+      "bge-large-en-v1.5"
+    ],
+    "rejected": [
+      [
+        "bge-large-en-v1.5",
+        "3x memory footprint and slower CPU fallback"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_035"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-07_dec_036_embedding_model.md",
+    "evidence": "Select all-MiniLM-L6-v2 for fast initial semantic indexing of product catalogs. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_037",
+    "title": "Online Feature Store",
+    "decision": "Use Redis Cluster for low-latency online user interaction features.",
+    "date": "2026-02-20",
+    "project": "ML Recommendation Engine",
+    "topic": "feature_store",
+    "status": "accepted",
+    "rationale": [
+      "Sub-5 ms p99 key-value lookups during ranking"
+    ],
+    "alternatives": [
+      "Redis Cluster",
+      "DynamoDB"
+    ],
+    "rejected": [
+      [
+        "DynamoDB",
+        "Tail latency jitter during cold partitions"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-20_dec_037_feature_store.md",
+    "evidence": "Use Redis Cluster for low-latency online user interaction features. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_038",
+    "title": "Deep Learning Training Framework",
+    "decision": "Standardize ranking model training on PyTorch 2.x.",
+    "date": "2026-01-15",
+    "project": "ML Recommendation Engine",
+    "topic": "ml_framework",
+    "status": "accepted",
+    "rationale": [
+      "Team familiarity",
+      "Mature HuggingFace and CUDA ecosystem"
+    ],
+    "alternatives": [
+      "PyTorch",
+      "JAX"
+    ],
+    "rejected": [
+      [
+        "JAX",
+        "Steeper onboarding curve for product ML engineers"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-01-15_dec_038_ml_framework.txt",
+    "evidence": "Standardize ranking model training on PyTorch 2.x. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_039",
+    "title": "Experiment Tracking & Model Registry",
+    "decision": "Use MLflow for tracking runs, metrics, and model stage promotions.",
+    "date": "2026-02-28",
+    "project": "ML Recommendation Engine",
+    "topic": "ml_tracking",
+    "status": "accepted",
+    "rationale": [
+      "Open-source self-hosted compliance",
+      "Native artifact storage on S3"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-28_dec_039_ml_tracking.md",
+    "evidence": "Use MLflow for tracking runs, metrics, and model stage promotions. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_040",
+    "title": "Shadow Deployment Before Traffic Cutover",
+    "decision": "Require 7-day shadow traffic evaluation before promoting any new ranker to 100%.",
+    "date": "2026-03-19",
+    "project": "ML Recommendation Engine",
+    "topic": "release_policy",
+    "status": "accepted",
+    "rationale": [
+      "Catch offline/online feature skew before hurting conversion"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-19_dec_040_release_policy.md",
+    "evidence": "Require 7-day shadow traffic evaluation before promoting any new ranker to 100%. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_041",
+    "title": "Hybrid BM25 + Dense Retrieval",
+    "decision": "Combine dense Qdrant cosine similarity with BM25 lexical matching using Reciprocal Rank Fusion.",
+    "date": "2026-04-14",
+    "project": "ML Recommendation Engine",
+    "topic": "retrieval_fusion",
+    "status": "accepted",
+    "rationale": [
+      "Improves exact SKU and brand-name recall by capturing lexical signals"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_035",
+      "DEC_036"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "pdf",
+    "filename": "2026-04-14_dec_041_retrieval_fusion.pdf",
+    "evidence": "Combine dense Qdrant cosine similarity with BM25 lexical matching using Reciprocal Rank Fusion. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_042",
+    "title": "Upgrade Embedding Model Evaluation",
+    "decision": "Reconsider all-MiniLM-L6-v2 and benchmark multilingual BGE-M3 embeddings.",
+    "date": "2026-09-02",
+    "project": "ML Recommendation Engine",
+    "topic": "embedding_model",
+    "status": "reconsidered",
+    "rationale": [
+      "Catalog expanded to German, French, and Hindi storefronts"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [
+      "DEC_036"
+    ],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-09-02_dec_042_embedding_model.md",
+    "evidence": "Reconsider all-MiniLM-L6-v2 and benchmark multilingual BGE-M3 embeddings. Status recorded as reconsidered."
+  },
+  {
+    "decision_id": "DEC_043",
+    "title": "Cold-Start Fallback Heuristic",
+    "decision": "Serve category popularity ranking when user history has fewer than 3 interactions.",
+    "date": "2026-03-25",
+    "project": "ML Recommendation Engine",
+    "topic": "cold_start",
+    "status": "accepted",
+    "rationale": [],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-03-25_dec_043_cold_start.txt",
+    "evidence": "Serve category popularity ranking when user history has fewer than 3 interactions. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_044",
+    "title": "Automated Embedding Drift Monitor",
+    "decision": "Run weekly KS-test distribution checks on live query vs. catalog embeddings.",
+    "date": "2026-05-09",
+    "project": "ML Recommendation Engine",
+    "topic": "embedding_drift",
+    "status": "accepted",
+    "rationale": [
+      "Detect seasonal vocabulary shifts early"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_036"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-05-09_dec_044_embedding_drift.md",
+    "evidence": "Run weekly KS-test distribution checks on live query vs. catalog embeddings. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_045",
+    "title": "Container Orchestration Platform",
+    "decision": "Adopt managed Kubernetes (AWS EKS) for core backend microservices.",
+    "date": "2026-01-14",
+    "project": "Cloud Infrastructure",
+    "topic": "orchestration",
+    "status": "accepted",
+    "rationale": [
+      "Cloud portability",
+      "Rich Helm/GitOps ecosystem and autoscaling"
+    ],
+    "alternatives": [
+      "AWS EKS",
+      "AWS ECS",
+      "Bare EC2"
+    ],
+    "rejected": [
+      [
+        "Bare EC2",
+        "Poor deployment reproducibility"
+      ],
+      [
+        "AWS ECS",
+        "Less portable if multi-cloud becomes required"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [
+      "99.95% uptime SLA"
+    ],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "pdf",
+    "filename": "2026-01-14_dec_045_orchestration.pdf",
+    "evidence": "Adopt managed Kubernetes (AWS EKS) for core backend microservices. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_046",
+    "title": "Infrastructure as Code Tooling",
+    "decision": "Standardize infrastructure provisioning on Terraform modules.",
+    "date": "2026-01-22",
+    "project": "Cloud Infrastructure",
+    "topic": "iac_tool",
+    "status": "accepted",
+    "rationale": [
+      "Broad provider ecosystem",
+      "Predictable plan/apply review flow in PRs"
+    ],
+    "alternatives": [
+      "Terraform",
+      "Pulumi",
+      "Manual console changes"
+    ],
+    "rejected": [
+      [
+        "Manual console changes",
+        "Configuration drift and zero audit trail"
+      ],
+      [
+        "Pulumi",
+        null
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-01-22_dec_046_iac_tool.md",
+    "evidence": "Standardize infrastructure provisioning on Terraform modules. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_047",
+    "title": "CI/CD Pipeline Platform",
+    "decision": "Migrate build, test, and container release workflows to GitHub Actions.",
+    "date": "2026-02-04",
+    "project": "Cloud Infrastructure",
+    "topic": "cicd_platform",
+    "status": "accepted",
+    "rationale": [
+      "Tight integration with repository PR checks and OIDC AWS roles"
+    ],
+    "alternatives": [
+      "GitHub Actions",
+      "Jenkins"
+    ],
+    "rejected": [
+      [
+        "Jenkins",
+        "High plugin maintenance and patching overhead"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-02-04_dec_047_cicd_platform.md",
+    "evidence": "Migrate build, test, and container release workflows to GitHub Actions. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_048",
+    "title": "Observability & Distributed Tracing",
+    "decision": "Standardize logs, metrics, and traces on OpenTelemetry exporting to Grafana stack.",
+    "date": "2026-02-19",
+    "project": "Cloud Infrastructure",
+    "topic": "observability",
+    "status": "accepted",
+    "rationale": [
+      "Vendor-neutral instrumentation",
+      "Correlated trace IDs across services"
+    ],
+    "alternatives": [
+      "OpenTelemetry + Grafana",
+      "Datadog"
+    ],
+    "rejected": [
+      [
+        "Datadog",
+        "Projected annual spend 3x over budget"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_045"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "docx",
+    "filename": "2026-02-19_dec_048_observability.docx",
+    "evidence": "Standardize logs, metrics, and traces on OpenTelemetry exporting to Grafana stack. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_049",
+    "title": "GitOps Continuous Delivery",
+    "decision": "Deploy ArgoCD for declarative Kubernetes sync from Git.",
+    "date": "2026-03-08",
+    "project": "Cloud Infrastructure",
+    "topic": "gitops",
+    "status": "accepted",
+    "rationale": [
+      "Automated drift reconciliation and instant rollback"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_045",
+      "DEC_047"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-08_dec_049_gitops.md",
+    "evidence": "Deploy ArgoCD for declarative Kubernetes sync from Git. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_050",
+    "title": "Compute Cost Optimization with Spot Nodes",
+    "decision": "Run stateless batch and ML workers on EC2 Spot instances with on-demand fallback.",
+    "date": "2026-03-21",
+    "project": "Cloud Infrastructure",
+    "topic": "spot_nodes",
+    "status": "accepted",
+    "rationale": [
+      "~65% compute cost savings for interruptible workloads"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [
+      "DEC_045"
+    ],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-03-21_dec_050_spot_nodes.md",
+    "evidence": "Run stateless batch and ML workers on EC2 Spot instances with on-demand fallback. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_051",
+    "title": "Multi-Region Active-Passive Failover",
+    "decision": "Maintain warm standby DR region in eu-central-1 with 30-minute RTO target.",
+    "date": "2026-04-22",
+    "project": "Cloud Infrastructure",
+    "topic": "disaster_recovery",
+    "status": "accepted",
+    "rationale": [
+      "Enterprise SLA commitment for regional outage resilience"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [
+      "RPO under 5 minutes",
+      "RTO under 30 minutes"
+    ],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-04-22_dec_051_disaster_recovery.md",
+    "evidence": "Maintain warm standby DR region in eu-central-1 with 30-minute RTO target. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_052",
+    "title": "Replace Manual Release Freeze with Feature Flags",
+    "decision": "Adopt progressive feature flags instead of weekly manual release freezes.",
+    "date": "2026-05-18",
+    "project": "Cloud Infrastructure",
+    "topic": "release_flags",
+    "status": "accepted",
+    "rationale": [
+      "Faster incident rollback without redeployment"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "txt",
+    "filename": "2026-05-18_dec_052_release_flags.txt",
+    "evidence": "Adopt progressive feature flags instead of weekly manual release freezes. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_053",
+    "title": "Edge WAF & DDoS Protection",
+    "decision": "Place Cloudflare WAF in front of public API ingress endpoints.",
+    "date": "2026-06-05",
+    "project": "Cloud Infrastructure",
+    "topic": "edge_waf",
+    "status": "accepted",
+    "rationale": [
+      "Managed OWASP rule sets and L7 bot mitigation"
+    ],
+    "alternatives": [],
+    "rejected": [],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [],
+    "doc_format": "md",
+    "filename": "2026-06-05_dec_053_edge_waf.md",
+    "evidence": "Place Cloudflare WAF in front of public API ingress endpoints. Status recorded as accepted."
+  },
+  {
+    "decision_id": "DEC_054",
+    "title": "Proposed Self-Managed Control Plane",
+    "decision": "Proposed migrating off AWS EKS to self-managed kubeadm cluster on bare metal.",
+    "date": "2026-09-14",
+    "project": "Cloud Infrastructure",
+    "topic": "orchestration",
+    "status": "rejected",
+    "rationale": [
+      "Attempt to trim managed control-plane fee"
+    ],
+    "alternatives": [],
+    "rejected": [
+      [
+        "kubeadm bare metal",
+        "SRE capacity too small to absorb etcd upgrades and HA patching"
+      ]
+    ],
+    "participants": [
+      "Architecture Guild"
+    ],
+    "constraints": [],
+    "assumptions": [],
+    "supersedes": [],
+    "reconsiders": [],
+    "depends_on": [],
+    "influenced_by": [],
+    "contradicts": [
+      "DEC_045"
+    ],
+    "doc_format": "md",
+    "filename": "2026-09-14_dec_054_orchestration.md",
+    "evidence": "Proposed migrating off AWS EKS to self-managed kubeadm cluster on bare metal. Status recorded as rejected."
+  }
+]

@@ -1,0 +1,258 @@
+{
+  "embedding_backend": "sentence-transformers:all-MiniLM-L6-v2 (cuda)",
+  "qdrant_mode": "local",
+  "llm_provider": "rule_based",
+  "corpus": {
+    "documents": 58,
+    "ground_truth_decisions": 54,
+    "extracted_decisions": 54,
+    "ground_truth_relationships": 32,
+    "extracted_relationships": 32,
+    "drift_alerts_detected": 17
+  },
+  "decision_extraction": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 54
+  },
+  "relationship_identification": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 32
+  },
+  "retrieval": {
+    "recall_at_1": 0.95,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "mrr": 0.975
+  },
+  "rag_quality": {
+    "citation_accuracy": 1.0,
+    "answer_faithfulness_keyword_grounding": 1.0,
+    "unsupported_refusal_accuracy": 1.0
+  },
+  "latency_ms": {
+    "average": 35.81,
+    "p95": 43.7
+  },
+  "per_question": [
+    {
+      "id": "Q01",
+      "category": "rationale_retrieval",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 34.47
+    },
+    {
+      "id": "Q02",
+      "category": "rejected_alternative",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 38.58
+    },
+    {
+      "id": "Q03",
+      "category": "reconsideration_vs_reversal",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 40.57
+    },
+    {
+      "id": "Q04",
+      "category": "decision_history",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 53.01
+    },
+    {
+      "id": "Q05",
+      "category": "alternative_identification",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 32.59
+    },
+    {
+      "id": "Q06",
+      "category": "decision_retrieval",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 30.91
+    },
+    {
+      "id": "Q07",
+      "category": "rejected_alternative",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 30.88
+    },
+    {
+      "id": "Q08",
+      "category": "reconsideration_vs_reversal",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 33.21
+    },
+    {
+      "id": "Q09",
+      "category": "rationale_retrieval",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 43.7
+    },
+    {
+      "id": "Q10",
+      "category": "rejected_alternative",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 30.32
+    },
+    {
+      "id": "Q11",
+      "category": "decision_retrieval",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 36.93
+    },
+    {
+      "id": "Q12",
+      "category": "rejected_alternative",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 38.43
+    },
+    {
+      "id": "Q13",
+      "category": "reconsideration_vs_reversal",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 37.0
+    },
+    {
+      "id": "Q14",
+      "category": "decision_retrieval",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 45.97
+    },
+    {
+      "id": "Q15",
+      "category": "rejected_alternative",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 40.99
+    },
+    {
+      "id": "Q16",
+      "category": "conflicting_evidence",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 31.53
+    },
+    {
+      "id": "Q17",
+      "category": "decision_relationships",
+      "rr": 0.5,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 29.5
+    },
+    {
+      "id": "Q18",
+      "category": "conflicting_evidence",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 28.58
+    },
+    {
+      "id": "Q19",
+      "category": "missing_rationale",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 41.57
+    },
+    {
+      "id": "Q20",
+      "category": "decision_retrieval",
+      "rr": 1.0,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": true,
+      "latency_ms": 36.22
+    },
+    {
+      "id": "Q21",
+      "category": "unsupported_question",
+      "rr": null,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": false,
+      "latency_ms": 30.51
+    },
+    {
+      "id": "Q22",
+      "category": "unsupported_question",
+      "rr": null,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": false,
+      "latency_ms": 30.2
+    },
+    {
+      "id": "Q23",
+      "category": "unsupported_question",
+      "rr": null,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": false,
+      "latency_ms": 32.36
+    },
+    {
+      "id": "Q24",
+      "category": "unsupported_question",
+      "rr": null,
+      "cite_ok": true,
+      "kw_cov": 1.0,
+      "sufficient": false,
+      "latency_ms": 31.38
+    }
+  ]
+}

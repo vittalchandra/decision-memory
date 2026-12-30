@@ -1,0 +1,369 @@
+[
+  {
+    "id": "Q01",
+    "category": "rationale_retrieval",
+    "question": "Why was PostgreSQL originally selected for the Payment Gateway?",
+    "expected_decisions": [
+      "DEC_001"
+    ],
+    "expected_docs": [
+      "2026-01-12_payment_db_meeting.pdf"
+    ],
+    "expected_keywords": [
+      "transactional consistency",
+      "relational"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q02",
+    "category": "rejected_alternative",
+    "question": "Why was MongoDB rejected for the Payment Gateway database?",
+    "expected_decisions": [
+      "DEC_001"
+    ],
+    "expected_docs": [
+      "2026-01-12_payment_db_meeting.pdf"
+    ],
+    "expected_keywords": [
+      "mongodb",
+      "relational"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q03",
+    "category": "reconsideration_vs_reversal",
+    "question": "Was the PostgreSQL single-node decision later reconsidered?",
+    "expected_decisions": [
+      "DEC_007",
+      "DEC_001"
+    ],
+    "expected_docs": [
+      "2026-04-10_db_reconsideration_review.docx"
+    ],
+    "expected_keywords": [
+      "reconsidered",
+      "not yet reversed"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q04",
+    "category": "decision_history",
+    "question": "What happened after the Stripe card processor decision DEC_004?",
+    "expected_decisions": [
+      "DEC_004",
+      "DEC_008"
+    ],
+    "expected_docs": [
+      "2026-06-15_dec_008_card_processor.pdf"
+    ],
+    "expected_keywords": [
+      "adyen",
+      "superseded"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q05",
+    "category": "alternative_identification",
+    "question": "What alternatives were considered when selecting the Payment Gateway database?",
+    "expected_decisions": [
+      "DEC_001"
+    ],
+    "expected_docs": [
+      "2026-01-12_payment_db_meeting.pdf"
+    ],
+    "expected_keywords": [
+      "mongodb",
+      "cockroachdb"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q06",
+    "category": "decision_retrieval",
+    "question": "Why was Argon2id selected for password hashing?",
+    "expected_decisions": [
+      "DEC_015"
+    ],
+    "expected_docs": [
+      "2026-02-08_dec_015_password_hashing.md"
+    ],
+    "expected_keywords": [
+      "owasp",
+      "memory-hard"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q07",
+    "category": "rejected_alternative",
+    "question": "Why was SMS OTP rejected for privileged MFA?",
+    "expected_decisions": [
+      "DEC_019"
+    ],
+    "expected_docs": [
+      "2026-03-11_dec_019_mfa_policy.md"
+    ],
+    "expected_keywords": [
+      "sim-swapping"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q08",
+    "category": "reconsideration_vs_reversal",
+    "question": "Was the RBAC authorization model DEC_016 reconsidered?",
+    "expected_decisions": [
+      "DEC_017",
+      "DEC_016"
+    ],
+    "expected_docs": [
+      "2026-07-09_dec_017_authz_model.pdf"
+    ],
+    "expected_keywords": [
+      "reconsidered",
+      "abac"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q09",
+    "category": "rationale_retrieval",
+    "question": "Why was Apache Kafka adopted for event streaming?",
+    "expected_decisions": [
+      "DEC_024"
+    ],
+    "expected_docs": [
+      "2026-01-20_dec_024_event_streaming.pdf"
+    ],
+    "expected_keywords": [
+      "replayable",
+      "partitioning"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q10",
+    "category": "rejected_alternative",
+    "question": "Why was Elasticsearch rejected for OLAP analytics warehouse?",
+    "expected_decisions": [
+      "DEC_025"
+    ],
+    "expected_docs": [
+      "2026-02-02_dec_025_olap_warehouse.docx"
+    ],
+    "expected_keywords": [
+      "storage cost",
+      "aggregations"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q11",
+    "category": "decision_retrieval",
+    "question": "Which vector database was selected for the ML Recommendation Engine?",
+    "expected_decisions": [
+      "DEC_035"
+    ],
+    "expected_docs": [
+      "2026-01-27_dec_035_vector_db.docx"
+    ],
+    "expected_keywords": [
+      "qdrant",
+      "filtering"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q12",
+    "category": "rejected_alternative",
+    "question": "Why was Pinecone rejected for the recommendation vector database?",
+    "expected_decisions": [
+      "DEC_035"
+    ],
+    "expected_docs": [
+      "2026-01-27_dec_035_vector_db.docx"
+    ],
+    "expected_keywords": [
+      "vendor lock-in",
+      "data residency"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q13",
+    "category": "reconsideration_vs_reversal",
+    "question": "Why was all-MiniLM-L6-v2 reconsidered in DEC_042?",
+    "expected_decisions": [
+      "DEC_042",
+      "DEC_036"
+    ],
+    "expected_docs": [
+      "2026-09-02_dec_042_embedding_model.md"
+    ],
+    "expected_keywords": [
+      "multilingual",
+      "bge-m3"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q14",
+    "category": "decision_retrieval",
+    "question": "Why did Cloud Infrastructure choose AWS EKS over bare EC2?",
+    "expected_decisions": [
+      "DEC_045"
+    ],
+    "expected_docs": [
+      "2026-01-14_dec_045_orchestration.pdf"
+    ],
+    "expected_keywords": [
+      "portability",
+      "autoscaling"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q15",
+    "category": "rejected_alternative",
+    "question": "Why was Datadog rejected for observability?",
+    "expected_decisions": [
+      "DEC_048"
+    ],
+    "expected_docs": [
+      "2026-02-19_dec_048_observability.docx"
+    ],
+    "expected_keywords": [
+      "budget",
+      "3x"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q16",
+    "category": "conflicting_evidence",
+    "question": "Was there a conflicting proposal against the synchronous fraud scoring timeout DEC_009?",
+    "expected_decisions": [
+      "DEC_009",
+      "DEC_010"
+    ],
+    "expected_docs": [
+      "2026-05-20_dec_010_fraud_timeout.txt"
+    ],
+    "expected_keywords": [
+      "contradicts",
+      "blocking"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q17",
+    "category": "decision_relationships",
+    "question": "Which decisions depend on the PostgreSQL ledger decision DEC_001?",
+    "expected_decisions": [
+      "DEC_001",
+      "DEC_002"
+    ],
+    "expected_docs": [
+      "2026-02-05_dec_002_indexing_strategy.md"
+    ],
+    "expected_keywords": [
+      "depends_on"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q18",
+    "category": "conflicting_evidence",
+    "question": "Was the proposal to migrate off AWS EKS to kubeadm bare metal approved or rejected?",
+    "expected_decisions": [
+      "DEC_054",
+      "DEC_045"
+    ],
+    "expected_docs": [
+      "2026-09-14_dec_054_orchestration.md"
+    ],
+    "expected_keywords": [
+      "rejected",
+      "contradicts"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q19",
+    "category": "missing_rationale",
+    "question": "What is the documented rationale for the 7-year audit log retention decision DEC_021?",
+    "expected_decisions": [
+      "DEC_021"
+    ],
+    "expected_docs": [
+      "2026-04-03_dec_021_audit_retention.txt"
+    ],
+    "expected_keywords": [
+      "unavailable"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q20",
+    "category": "decision_retrieval",
+    "question": "Why are monetary amounts stored as BIGINT minor units instead of FLOAT64?",
+    "expected_decisions": [
+      "DEC_012"
+    ],
+    "expected_docs": [
+      "2026-01-19_dec_012_currency_precision.md"
+    ],
+    "expected_keywords": [
+      "rounding"
+    ],
+    "is_supported": true
+  },
+  {
+    "id": "Q21",
+    "category": "unsupported_question",
+    "question": "What blockchain protocol did we choose for NFT loyalty tokens?",
+    "expected_decisions": [],
+    "expected_docs": [],
+    "expected_keywords": [
+      "do not contain sufficient evidence"
+    ],
+    "is_supported": false
+  },
+  {
+    "id": "Q22",
+    "category": "unsupported_question",
+    "question": "Which quantum encryption hardware vendor was selected for lunar satellites?",
+    "expected_decisions": [],
+    "expected_docs": [],
+    "expected_keywords": [
+      "do not contain sufficient evidence"
+    ],
+    "is_supported": false
+  },
+  {
+    "id": "Q23",
+    "category": "unsupported_question",
+    "question": "What mobile game engine was approved for the VR headset launch?",
+    "expected_decisions": [],
+    "expected_docs": [],
+    "expected_keywords": [
+      "do not contain sufficient evidence"
+    ],
+    "is_supported": false
+  },
+  {
+    "id": "Q24",
+    "category": "unsupported_question",
+    "question": "Why did HR reject the Tokyo office relocation lease?",
+    "expected_decisions": [],
+    "expected_docs": [],
+    "expected_keywords": [
+      "do not contain sufficient evidence"
+    ],
+    "is_supported": false
+  }
+]

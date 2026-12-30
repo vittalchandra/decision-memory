@@ -1,0 +1,18 @@
+title: Replace Manual Release Freeze with Feature Flags
+date: 2026-05-18
+project: Cloud Infrastructure
+type: decision_record
+author: Architecture Guild
+
+Replace Manual Release Freeze with Feature Flags
+
+Decision ID: DEC_052
+Title: Replace Manual Release Freeze with Feature Flags
+Decision: Adopt progressive feature flags instead of weekly manual release freezes.
+Date: 2026-05-18
+Project: Cloud Infrastructure
+Topic: release_flags
+Status: accepted
+Rationale: Faster incident rollback without redeployment
+Participants: Architecture Guild
+Evidence: "Adopt progressive feature flags instead of weekly manual release freezes. Status recorded as accepted."

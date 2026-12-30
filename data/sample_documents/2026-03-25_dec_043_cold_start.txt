@@ -1,0 +1,17 @@
+title: Cold-Start Fallback Heuristic
+date: 2026-03-25
+project: ML Recommendation Engine
+type: decision_record
+author: Architecture Guild
+
+Cold-Start Fallback Heuristic
+
+Decision ID: DEC_043
+Title: Cold-Start Fallback Heuristic
+Decision: Serve category popularity ranking when user history has fewer than 3 interactions.
+Date: 2026-03-25
+Project: ML Recommendation Engine
+Topic: cold_start
+Status: accepted
+Participants: Architecture Guild
+Evidence: "Serve category popularity ranking when user history has fewer than 3 interactions. Status recorded as accepted."

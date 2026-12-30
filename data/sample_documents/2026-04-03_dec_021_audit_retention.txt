@@ -1,0 +1,18 @@
+title: Audit Log Retention Policy
+date: 2026-04-03
+project: Identity & Access
+type: decision_record
+author: Architecture Guild
+
+Audit Log Retention Policy
+
+Decision ID: DEC_021
+Title: Audit Log Retention Policy
+Decision: Retain immutable authentication audit logs for 7 years in S3 Object Lock.
+Date: 2026-04-03
+Project: Identity & Access
+Topic: audit_retention
+Status: accepted
+Participants: Architecture Guild
+Constraints: Tamper-evident compliance storage
+Evidence: "Retain immutable authentication audit logs for 7 years in S3 Object Lock. Status recorded as accepted."
