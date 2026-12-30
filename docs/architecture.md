@@ -87,3 +87,19 @@ flowchart TB
 4. **Evidence-backed relationships**: Semantically similar decisions are never assumed causally related without textual evidence or a `requires_verification=true` flag.
 5. **Human-in-the-loop drift**: Drift alerts recommend human review and never auto-reverse decisions.
 6. **Counterfactual labeling**: Hypothetical analysis is structurally and visually separated from historical facts.
+
+## 6. Document Intelligence Extension (Zero Schema Changes)
+
+Added `app/doc_intelligence/` and `app/api/doc_intelligence.py` directly on top of the existing normalized ORM schema (`documents`, `document_chunks`, `decisions`, `decision_relationships`) and existing retrieval stack (`VectorStore`, `EmbeddingService`, `HybridRetriever`, `LLMClient`):
+
+- `summarizer.py` — Short, detailed, and section-wise summarization with page provenance and extractive offline fallback.
+- `semantic_search.py` — Hybrid (Qdrant + BM25 RRF), semantic-only, and lexical-only search with project/type/format/date/document filters and small-corpus zero-IDF protection.
+- `comparison.py` — Multi-document comparison, pairwise cosine similarity matrix, consolidated synthesis, and cross-document conflict detection (`numeric_threshold`, `stance_contradiction`, `decision_relationship`, `temporal_shift`) flagged for human review.
+- `conversational_qa.py` — Multi-turn follow-up resolution, document scoping, decision-code prioritization, and inline citations reusing `HybridRetriever` and `RAGPipeline` helpers.
+
+New Streamlit pages (preserving all 7 existing pages):
+- `8_Document_Summaries.py`
+- `9_Semantic_Search.py`
+- `10_Document_Comparison.py`
+- `11_Conflict_Detector.py`
+- Enhanced `3_Ask_Decision_Memory.py` with conversation follow-up history toggle & document-scope selector.

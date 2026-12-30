@@ -16,6 +16,7 @@ st.caption("Hybrid RAG combining Qdrant semantic search, BM25 lexical search, st
 
 try:
     projects = ["All"] + [p["name"] for p in client.list_projects()]
+    all_docs = client.list_documents()
 except APIClientError as exc:
     st.error(str(exc))
     st.stop()
@@ -23,13 +24,23 @@ except APIClientError as exc:
 with st.sidebar:
     st.markdown("### Retrieval Filters")
     proj_filter = st.selectbox("Project scope", projects)
+    doc_label_map = {f"[{d['id']}] {d['filename']}": d["id"] for d in all_docs}
+    selected_doc_labels = st.multiselect(
+        "Scope to specific documents (optional)",
+        list(doc_label_map.keys()),
+    )
+    scoped_doc_ids = [doc_label_map[l] for l in selected_doc_labels] or None
+    use_followup_ctx = st.checkbox("Use conversation history for follow-ups", value=True)
+    if st.button("🧹 Clear Conversation", use_container_width=True):
+        st.session_state["chat_history"] = []
+        st.rerun()
     d_from = st.date_input("From date", value=None, key="chat_d_from")
     d_to = st.date_input("To date", value=None, key="chat_d_to")
     top_k = st.slider("Top-K chunks", min_value=2, max_value=12, value=6)
     st.markdown("### Example Questions")
     examples = [
         "Why was PostgreSQL originally selected and why was MongoDB rejected?",
-        "Was the Payment Gateway database decision later reconsidered or reversed?",
+        "Was it later reconsidered or reversed?",
         "What changed after the original Payment Gateway database decision?",
         "Why was Kafka chosen for event streaming?",
         "What Kubernetes GPU autoscaler did we select for satellite telemetry?",
@@ -77,16 +88,33 @@ if prompt:
     with st.chat_message("assistant"):
         with st.spinner("Searching decision graph, Qdrant, and evidence..."):
             try:
-                res = client.chat(
-                    prompt,
-                    project=proj_filter,
-                    date_from=d_from.isoformat() if d_from else None,
-                    date_to=d_to.isoformat() if d_to else None,
-                    top_k=top_k,
-                )
+                if use_followup_ctx or scoped_doc_ids:
+                    prior_turns = [
+                        {"role": m["role"], "content": m["content"]}
+                        for m in st.session_state["chat_history"][:-1][-8:]
+                    ]
+                    res = client.conversational_qa(
+                        prompt,
+                        history=prior_turns if use_followup_ctx else [],
+                        project=proj_filter,
+                        document_ids=scoped_doc_ids,
+                        date_from=d_from.isoformat() if d_from else None,
+                        date_to=d_to.isoformat() if d_to else None,
+                        top_k=top_k,
+                    )
+                else:
+                    res = client.chat(
+                        prompt,
+                        project=proj_filter,
+                        date_from=d_from.isoformat() if d_from else None,
+                        date_to=d_to.isoformat() if d_to else None,
+                        top_k=top_k,
+                    )
             except APIClientError as exc:
                 st.error(str(exc))
                 st.stop()
+        if res.get("is_follow_up"):
+            st.caption(f"↪ Follow-up resolved query: `{res.get('resolved_query')}`")
         st.markdown(res["answer"])
         if not res["sufficient_evidence"]:
             st.warning("Insufficient evidence in uploaded documents.")

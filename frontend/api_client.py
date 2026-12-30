@@ -155,3 +155,56 @@ class DecisionMemoryClient:
                 "comment": comment,
             },
         )
+
+    # ---------------- Document Intelligence Platform Extensions ----------------
+
+    def summarize_document(self, document_id: int, mode: str = "all") -> dict[str, Any]:
+        return self._request("GET", f"/api/intelligence/summarize/{document_id}", params={"mode": mode})
+
+    def semantic_search(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", "/api/intelligence/search", json=payload)
+
+    def compare_documents(self, document_ids: list[int], focus_query: str | None = None) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/intelligence/compare",
+            json={"document_ids": document_ids, "focus_query": focus_query or None},
+        )
+
+    def scan_conflicts(
+        self,
+        project: str | None = None,
+        document_ids: list[int] | None = None,
+        min_confidence: float = 0.5,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"min_confidence": min_confidence}
+        if project and project != "All":
+            payload["project"] = project
+        if document_ids:
+            payload["document_ids"] = document_ids
+        return self._request("POST", "/api/intelligence/conflicts", json=payload)
+
+    def conversational_qa(
+        self,
+        question: str,
+        history: list[dict[str, str]] | None = None,
+        project: str | None = None,
+        document_ids: list[int] | None = None,
+        date_from: str | None = None,
+        date_to: str | None = None,
+        top_k: int = 6,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "question": question,
+            "history": history or [],
+            "top_k": top_k,
+        }
+        if project and project != "All":
+            payload["project"] = project
+        if document_ids:
+            payload["document_ids"] = document_ids
+        if date_from:
+            payload["date_from"] = date_from
+        if date_to:
+            payload["date_to"] = date_to
+        return self._request("POST", "/api/intelligence/qa", json=payload)

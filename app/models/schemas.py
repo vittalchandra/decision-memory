@@ -263,3 +263,168 @@ class FeedbackCreateIn(BaseModel):
     feedback_type: str
     comment: str | None = None
     payload: dict[str, Any] = Field(default_factory=dict)
+
+
+# =====================================================================
+# Document Intelligence Extension Schemas (additive; no DB schema change)
+# =====================================================================
+
+SummaryMode = Literal["all", "short", "detailed", "sections"]
+SearchMode = Literal["hybrid", "semantic", "lexical"]
+
+
+class SectionSummaryOut(BaseModel):
+    section: str
+    page_number: int | None = None
+    summary: str
+    key_points: list[str] = Field(default_factory=list)
+    chunk_count: int = 1
+
+
+class DocumentSummaryResponse(BaseModel):
+    document_id: int
+    filename: str
+    title: str | None = None
+    project_name: str | None = None
+    doc_date: dt_date | None = None
+    doc_type: str | None = None
+    page_count: int
+    char_count: int
+    short_summary: str | None = None
+    detailed_summary: str | None = None
+    section_summaries: list[SectionSummaryOut] = Field(default_factory=list)
+    key_terms: list[str] = Field(default_factory=list)
+    linked_decision_codes: list[str] = Field(default_factory=list)
+    generation_mode: str
+    latency_ms: float
+
+
+class SemanticSearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=1500)
+    mode: SearchMode = "hybrid"
+    project: str | None = None
+    doc_type: str | None = None
+    file_format: str | None = None
+    document_ids: list[int] | None = None
+    date_from: dt_date | None = None
+    date_to: dt_date | None = None
+    top_k: int = Field(default=10, ge=1, le=50)
+    min_score: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+class SemanticSearchHit(BaseModel):
+    chunk_id: int | None = None
+    document_id: int
+    filename: str
+    title: str | None = None
+    project: str | None = None
+    doc_type: str | None = None
+    file_format: str | None = None
+    doc_date: str | None = None
+    page_number: int | None = None
+    section: str | None = None
+    snippet: str
+    full_text: str
+    vector_score: float = 0.0
+    bm25_score: float = 0.0
+    fused_score: float = 0.0
+
+
+class SemanticSearchResponse(BaseModel):
+    query: str
+    mode: SearchMode
+    total_hits: int
+    embedding_backend: str
+    hits: list[SemanticSearchHit] = Field(default_factory=list)
+    latency_ms: float
+
+
+class DocumentConflictOut(BaseModel):
+    conflict_type: Literal["numeric_threshold", "stance_contradiction", "decision_relationship", "temporal_shift"]
+    severity: Literal["low", "medium", "high"]
+    topic_terms: list[str] = Field(default_factory=list)
+    summary: str
+    doc_a_id: int
+    doc_a_filename: str
+    doc_a_date: str | None = None
+    doc_a_page: int | None = None
+    doc_a_quote: str
+    doc_b_id: int
+    doc_b_filename: str
+    doc_b_date: str | None = None
+    doc_b_page: int | None = None
+    doc_b_quote: str
+    confidence: float = Field(ge=0.0, le=1.0)
+    requires_human_review: bool = True
+
+
+class DocumentComparisonRequest(BaseModel):
+    document_ids: list[int] = Field(min_length=2, max_length=10)
+    focus_query: str | None = Field(default=None, max_length=500)
+
+
+class ComparedDocumentProfile(BaseModel):
+    document_id: int
+    filename: str
+    title: str | None = None
+    project_name: str | None = None
+    doc_date: str | None = None
+    doc_type: str | None = None
+    page_count: int
+    short_summary: str
+    key_terms: list[str] = Field(default_factory=list)
+    unique_topics: list[str] = Field(default_factory=list)
+    linked_decisions: list[str] = Field(default_factory=list)
+
+
+class DocumentComparisonResponse(BaseModel):
+    documents: list[ComparedDocumentProfile] = Field(default_factory=list)
+    consolidated_summary: str
+    shared_topics: list[str] = Field(default_factory=list)
+    similarity_matrix: list[list[float]] = Field(default_factory=list)
+    conflicts: list[DocumentConflictOut] = Field(default_factory=list)
+    generation_mode: str
+    latency_ms: float
+
+
+class ConflictScanRequest(BaseModel):
+    project: str | None = None
+    document_ids: list[int] | None = None
+    min_confidence: float = Field(default=0.5, ge=0.0, le=1.0)
+
+
+class ConflictScanResponse(BaseModel):
+    documents_scanned: int
+    total_conflicts: int
+    conflicts: list[DocumentConflictOut] = Field(default_factory=list)
+    latency_ms: float
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ConversationalQARequest(BaseModel):
+    question: str = Field(min_length=2, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list)
+    project: str | None = None
+    document_ids: list[int] | None = None
+    date_from: dt_date | None = None
+    date_to: dt_date | None = None
+    top_k: int = Field(default=6, ge=1, le=20)
+
+
+class ConversationalQAResponse(BaseModel):
+    question: str
+    resolved_query: str
+    is_follow_up: bool
+    answer: str
+    sufficient_evidence: bool
+    confidence: float
+    citations: list[Citation] = Field(default_factory=list)
+    related_decisions: list[dict[str, Any]] = Field(default_factory=list)
+    relationships_used: list[dict[str, Any]] = Field(default_factory=list)
+    retrieval_breakdown: dict[str, int] = Field(default_factory=dict)
+    llm_provider: str
+    latency_ms: float

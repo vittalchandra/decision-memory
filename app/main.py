@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import chat, decisions, documents, intelligence
+from app.api import chat, decisions, doc_intelligence, documents, intelligence
 from app.config import get_settings
 from app.database import init_db
 from app.logging_config import configure_logging
@@ -56,6 +56,7 @@ app.include_router(documents.router)
 app.include_router(decisions.router)
 app.include_router(intelligence.router)
 app.include_router(chat.router)
+app.include_router(doc_intelligence.router)
 
 
 @app.get("/health", tags=["system"])

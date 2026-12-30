@@ -21,7 +21,11 @@ Unlike a generic PDF chatbot, Decision Memory models decisions as structured, pr
 | **5. Decision Archaeology & Timeline** | Reconstructs the chronological lineage of any decision across supporting documents and linked edges (`INFLUENCED`, `SUPERSEDED`, `CONTRADICTS`, `DEPENDS_ON`, `RECONSIDERED`), explicitly distinguishing **reconsideration discussions** from **formal reversals**. |
 | **6. Decision Drift Detection** | Scans newer operational reports and reviews against earlier decision assumptions and constraints (including numeric threshold exceedance checks). Flags alerts for **human review only** — never auto-reverses decisions. |
 | **7. Counterfactual Decision Explorer** | Displays selected choices, rejected alternatives, constraints, and impacted downstream decisions. Keeps **Historical Facts** visually and structurally separated from **Hypothetical Analysis**. |
-| **8. Streamlit Dashboard & FastAPI** | 8-section interactive Streamlit UI connected to a typed FastAPI REST backend with Plotly analytics and NetworkX relationship graph visualization. |
+| **8. Streamlit Dashboard & FastAPI** | 12-page interactive Streamlit UI connected to a typed FastAPI REST backend with Plotly analytics and NetworkX relationship graph visualization. |
+| **9. Document Summarization** | Generates **short**, **detailed**, and **section-wise** summaries with page references, key terms, and linked decision codes (LLM-backed when configured, extractive offline fallback). |
+| **10. Semantic Search** | Cross-document search supporting **hybrid** (Qdrant + BM25 RRF), **semantic**, and **lexical** modes with project, doc type, format, document ID, and date filters. |
+| **11. Multi-Doc Comparison & Conflicts** | Side-by-side comparison across 2–10 documents with consolidated summaries, pairwise similarity matrix, shared/unique topics, and evidence-backed conflict detection (`numeric_threshold`, `stance_contradiction`, `decision_relationship`, `temporal_shift`). |
+| **12. Conversational Follow-Up Q&A** | Multi-turn context-aware query reformulation for pronoun/elliptical follow-ups, optional document scoping, inline citations, and honest insufficient-evidence refusal. |
 
 ---
 
@@ -43,13 +47,14 @@ decision-memory/
 │   ├── extraction/              # Configurable LLM client, prompts, validators, extractor
 │   ├── retrieval/               # Sentence Transformers, Qdrant, BM25+RRF hybrid search, RAG
 │   ├── decisions/               # Service, relationships, archaeology, drift, counterfactual
-│   └── api/                     # REST routers (documents, decisions, intelligence, chat)
+│   ├── doc_intelligence/        # Summarization, semantic search, comparison, conflicts, multi-turn QA
+│   └── api/                     # REST routers (documents, decisions, intelligence, doc_intelligence, chat)
 ├── alembic/                     # Database migrations (0001_initial_schema)
 ├── frontend/
 │   ├── dashboard.py             # Overview KPIs, recent decisions, open drift alerts
 │   ├── api_client.py            # Typed HTTP client for FastAPI
 │   ├── components/ui_helpers.py # Badges, styles, citation cards
-│   └── pages/                   # Documents, Explorer, Chat, Timeline, Drift, Counterfactual, Analytics
+│   └── pages/                   # 11 pages: Documents, Explorer, Chat, Timeline, Drift, Counterfactual, Analytics, Summaries, Search, Comparison, Conflicts
 ├── data/
 │   ├── sample_documents/        # 54 decision docs (PDF/DOCX/TXT/MD) + 4 load/drift reports
 │   └── ground_truth/            # Labeled ground-truth decisions + 24-question QA benchmark
@@ -139,7 +144,7 @@ Services started:
 ```bash
 pytest
 ```
-Latest verified run: **21 passed** covering configuration, Alembic/ORM constraints, PDF/DOCX/TXT/MD ingestion & deduplication, extraction validation & anti-hallucination quote checking, Qdrant filtering, hybrid RRF retrieval, RAG citations & honest refusal, Decision Archaeology, Drift Detection (without auto-reversal), Counterfactual separation, relationship verification, and the full FastAPI lifecycle.
+Latest verified run: **26 passed** covering configuration, Alembic/ORM constraints, PDF/DOCX/TXT/MD ingestion & deduplication, extraction validation & anti-hallucination quote checking, Qdrant filtering, hybrid RRF retrieval, RAG citations & honest refusal, Decision Archaeology, Drift Detection (without auto-reversal), Counterfactual separation, relationship verification, document summarization, cross-document semantic search, multi-document comparison & conflict detection, multi-turn follow-up Q&A, and the full FastAPI lifecycle.
 
 ---
 
@@ -175,6 +180,11 @@ Measured by running `python scripts/run_evaluation.py` against the 58-document s
 - `GET /api/graph` — Decision graph nodes & edges
 - `GET /api/drift` · `POST /api/drift/scan` · `POST /api/drift/{id}/review`
 - `POST /api/chat` — Hybrid RAG Q&A with evidence citations & latency
+- `GET /api/intelligence/summarize/{document_id}?mode=all|short|detailed|sections` — Document summarization
+- `POST /api/intelligence/search` — Semantic / lexical / hybrid search across documents
+- `POST /api/intelligence/compare` — Multi-document comparison, similarity matrix & consolidated summary
+- `POST /api/intelligence/conflicts` — Cross-document conflict detection with verbatim dual-source quotes
+- `POST /api/intelligence/qa` — Multi-turn conversational document Q&A with follow-up resolution & scoping
 - `GET /api/analytics` — Real-time database aggregations
 - `POST /api/feedback` — Audit feedback & human corrections
 

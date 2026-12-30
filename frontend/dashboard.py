@@ -94,6 +94,14 @@ with right:
         st.success("No open assumption drift alerts.")
 
 st.markdown("---")
+st.subheader("Document Intelligence Suite")
+d1, d2, d3, d4 = st.columns(4)
+d1.info("📝 **Document Summaries**\nShort, detailed & section-wise summaries with page references.")
+d2.info("🔎 **Semantic Search**\nHybrid Qdrant + BM25 passage search across all uploaded formats.")
+d3.info("⚖️ **Document Comparison**\nConsolidated multi-doc summaries, similarity matrix & differences.")
+d4.info("⚡ **Conflict Detector**\nCross-document numeric, stance & decision contradictions with quotes.")
+
+st.markdown("---")
 st.markdown(
     "**Quick Epistemic Health:** "
     f"`{kpis['missing_rationale_count']}` decisions marked rationale *unavailable* · "
